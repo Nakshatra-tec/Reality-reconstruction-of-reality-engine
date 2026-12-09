@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reality Reconstruction Engine</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <button class="brand" aria-label="Reality Reconstruction Engine home">
+          <span class="brand-mark"></span>
+          <span>Reality Engine</span>
+        </button>
+        <div class="project-title">
+          <span class="project-kicker">PROJECT</span>
+          <input id="projectName" value="Industrial Hall Reconstruction" aria-label="Project name" />
+        </div>
+        <div class="top-actions">
+          <button id="saveBtn" class="icon-btn" title="Save"><span>Save</span></button>
+          <button id="exportBtn" class="icon-btn" title="Export"><span>Export</span></button>
+          <div class="divider"></div>
+          <button id="undoBtn" class="icon-btn square" title="Undo" aria-label="Undo">&#8630;</button>
+          <button id="redoBtn" class="icon-btn square" title="Redo" aria-label="Redo">&#8631;</button>
+        </div>
+      </header>
+
+      <aside class="left-sidebar">
+        <div class="sidebar-tabs" role="tablist">
+          <button class="sidebar-tab active" data-section="evidence">Evidence</button>
+          <button class="sidebar-tab" data-section="reconstruction">Reconstruction</button>
+          <button class="sidebar-tab" data-section="analysis">Analysis</button>
+        </div>
+        <div id="sidebarContent" class="sidebar-content"></div>
+      </aside>
+
+      <section class="workspace">
+        <div class="viewport-toolbar">
+          <div class="view-modes" id="viewModes" aria-label="Viewport mode">
+            <button data-mode="evidence">Evidence</button>
+            <button data-mode="cameras">Cameras</button>
+            <button data-mode="sparse">Sparse</button>
+            <button data-mode="dense" class="active">Dense cloud</button>
+            <button data-mode="mesh">Mesh</button>
+            <button data-mode="analysis">Analysis</button>
+          </div>
+          <div class="viewport-tools">
+            <button class="tool-btn active" title="Orbit">&#9673;</button>
+            <button class="tool-btn" title="Pan">+</button>
+            <button class="tool-btn" title="Measure">/</button>
+            <button class="tool-btn" title="Frame">&#8982;</button>
+          </div>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="sceneCanvas"></canvas>
+          <div class="viewport-status">
+            <span><i class="status-dot"></i><b id="pointCount">1.84M</b> points</span>
+            <span id="cameraCount">24 cameras</span>
+          </div>
+          <div class="orientation-cube" aria-hidden="true">
+            <span class="cube-top">TOP</span>
+            <span class="cube-front">FRONT</span>
+          </div>
+          <button id="aiBtn" class="ai-button" title="Ask AI">AI</button>
+        </div>
+      </section>
+
+      <aside class="right-sidebar">
+        <div class="panel-heading">
+          <div>
+            <span class="section-label">SELECTION</span>
+            <h2 id="selectionName">Turbine Housing</h2>
+          </div>
+          <button class="close-btn" aria-label="Close properties">&times;</button>
+        </div>
+        <div class="property-card">
+          <h3>Object properties</h3>
+          <dl>
+            <div><dt>Dimensions</dt><dd id="dimensions">2.40 x 1.18 x 1.04 m</dd></div>
+            <div><dt>Position</dt><dd id="position">12.42, 3.81, 0.92</dd></div>
+            <div><dt>Orientation</dt><dd id="orientation">12.4&deg; yaw</dd></div>
+            <div><dt>Source</dt><dd id="source">Dense reconstruction</dd></div>
+            <div><dt>Confidence</dt><dd><span class="confidence"><i id="confidenceBar"></i></span><b id="confidence">94%</b></dd></div>
+            <div><dt>Uncertainty</dt><dd id="uncertainty">&plusmn; 8 mm</dd></div>
+          </dl>
+        </div>
+        <div class="linked-card">
+          <h3>Linked evidence <span id="evidenceCount">3</span></h3>
+          <button class="evidence-link"><span class="thumb thumb-a"></span><span><b>IMG_0426.jpg</b><small>Camera 08</small></span></button>
+          <button class="evidence-link"><span class="thumb thumb-b"></span><span><b>IMG_0431.jpg</b><small>Camera 11</small></span></button>
+        </div>
+      </aside>
+
+      <section class="bottom-panel">
+        <div class="bottom-tabs">
+          <button class="bottom-tab active" data-panel="timeline">Processing timeline</button>
+          <button class="bottom-tab" data-panel="logs">Logs</button>
+          <button class="bottom-tab" data-panel="graphs">Graphs</button>
+          <button class="bottom-tab" data-panel="measurements">Measurements</button>
+          <button class="bottom-tab" data-panel="validation">Validation</button>
+        </div>
+        <div id="bottomContent" class="bottom-content"></div>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

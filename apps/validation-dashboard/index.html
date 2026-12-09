@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientific Validation Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Reality Reconstruction Engine</p>
+      <h1>Scientific Validation</h1>
+    </div>
+    <button id="export-button" type="button">Export evidence</button>
+  </header>
+
+  <main>
+    <section class="metrics" aria-label="Quality summary">
+      <article><span>Accuracy</span><strong id="accuracy">--</strong></article>
+      <article><span>RMSE</span><strong id="rmse">--</strong></article>
+      <article><span>Max error</span><strong id="max-error">--</strong></article>
+      <article><span>Uncertainty</span><strong id="uncertainty">--</strong></article>
+    </section>
+
+    <section class="workspace">
+      <article class="panel comparison-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Geometric comparison</p>
+            <h2>Measurement comparison</h2>
+          </div>
+          <label>Instrument error
+            <input id="instrument-error" type="number" min="0" step="0.01" value="0.08">
+          </label>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="comparison-chart" height="300" aria-label="Measured and reference values chart"></canvas>
+        </div>
+        <div class="distance-grid">
+          <div><span>Chamfer distance</span><strong id="chamfer">--</strong></div>
+          <div><span>Hausdorff distance</span><strong id="hausdorff">--</strong></div>
+        </div>
+      </article>
+
+      <aside class="panel evidence-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Traceability</p>
+            <h2>Evidence</h2>
+          </div>
+          <span id="evidence-count" class="count">0</span>
+        </div>
+        <div id="evidence-list" class="evidence-list"></div>
+        <div id="evidence-detail" class="evidence-detail" hidden></div>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
