@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07110d" />
+    <title>Reality Reconstruction</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Reality reconstruction home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+          </span>
+          <span class="brand-copy">
+            <strong>REALITY</strong>
+            <span>RECONSTRUCTION ENGINE</span>
+          </span>
+        </a>
+
+        <div class="workspace-status" aria-label="Workspace status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Workspace ready</span>
+        </div>
+
+        <button class="icon-button" type="button" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V20h-2.8v-.1A1.7 1.7 0 0 0 10.7 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.4 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H5.6v-2.8h.1A1.7 1.7 0 0 0 7.4 9.7a1.7 1.7 0 0 0-.34-1.88l-.06-.06L8.86 5.9l.06.06A1.7 1.7 0 0 0 10.8 6.3a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V4.5h2.8v.1A1.7 1.7 0 0 0 16 6.3a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06A1.7 1.7 0 0 0 19.4 9.7a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.1v2.8h-.1A1.7 1.7 0 0 0 19.4 15Z" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="workspace">
+        <section class="panel evidence-panel" aria-labelledby="evidence-title">
+          <div class="panel-header">
+            <div>
+              <span class="panel-index">01</span>
+              <h1 id="evidence-title">Original evidence</h1>
+            </div>
+            <span class="panel-state">Awaiting input</span>
+          </div>
+          <div class="panel-body empty-state" aria-label="Original evidence empty"></div>
+        </section>
+
+        <section class="panel reconstruction-panel" aria-labelledby="reconstruction-title">
+          <div class="panel-header">
+            <div>
+              <span class="panel-index">02</span>
+              <h2 id="reconstruction-title">Reconstructed system</h2>
+            </div>
+            <span class="panel-state">Offline</span>
+          </div>
+          <div class="panel-body empty-state" aria-label="Reconstructed system empty"></div>
+        </section>
+
+        <section class="panel motion-panel" aria-labelledby="motion-title">
+          <div class="panel-header">
+            <div>
+              <span class="panel-index">03</span>
+              <h2 id="motion-title">Observed vs predicted motion</h2>
+            </div>
+            <span class="panel-state">No data</span>
+          </div>
+          <div class="panel-body empty-state" aria-label="Motion analysis empty"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
