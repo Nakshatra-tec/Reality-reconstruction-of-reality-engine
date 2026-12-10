@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d19">
+    <title>Reality Reconstruction Engine</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #080d19;
+        color: #eef2ff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --muted: #9aa8c2;
+        --line: rgba(159, 181, 220, 0.16);
+        --panel: rgba(16, 25, 43, 0.82);
+        --accent: #75e0cb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% 34%, rgba(35, 83, 106, 0.2), transparent 49%),
+          radial-gradient(ellipse at 12% 100%, rgba(40, 62, 115, 0.16), transparent 40%),
+          #080d19;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 48px));
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 46px 0 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(117, 224, 203, 0.35);
+        border-radius: 12px;
+        color: var(--accent);
+        background: rgba(117, 224, 203, 0.08);
+      }
+
+      .brand-mark svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .brand-caption {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .intro {
+        margin: 0 0 22px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(29px, 4vw, 42px);
+        font-weight: 620;
+        letter-spacing: -0.045em;
+      }
+
+      .subtitle {
+        max-width: 560px;
+        margin: 12px auto 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .dropzone {
+        min-height: 224px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed rgba(117, 224, 203, 0.45);
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(22, 38, 55, 0.86), rgba(13, 23, 39, 0.9));
+        box-shadow: 0 22px 70px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.035);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      }
+
+      .dropzone:hover,
+      .dropzone:focus-within,
+      .dropzone.is-dragging {
+        border-color: var(--accent);
+        background: linear-gradient(135deg, rgba(25, 48, 62, 0.96), rgba(15, 30, 48, 0.96));
+      }
+
+      .dropzone.is-dragging {
+        transform: scale(1.005);
+      }
+
+      .upload-icon {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 14px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(117, 224, 203, 0.24);
+        border-radius: 16px;
+        color: var(--accent);
+        background: rgba(117, 224, 203, 0.09);
+      }
+
+      .upload-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .dropzone-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 620;
+      }
+
+      .dropzone-copy {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .browse-label {
+        margin-top: 18px;
+        padding: 9px 16px;
+        border: 1px solid rgba(117, 224, 203, 0.35);
+        border-radius: 9px;
+        color: #bff8ed;
+        background: rgba(117, 224, 203, 0.1);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .section-heading {
+        margin: 28px 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        color: #dce5f6;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .section-heading span {
+        color: #74839f;
+        font-size: 11px;
+      }
+
+      .input-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .input-card {
+        min-height: 108px;
+        padding: 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      }
+
+      .input-card:hover,
+      .input-card:focus-within {
+        transform: translateY(-2px);
+        border-color: rgba(117, 224, 203, 0.42);
+        background: rgba(20, 33, 54, 0.96);
+      }
+
+      .card-icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        color: var(--accent);
+        background: rgba(117, 224, 203, 0.09);
+      }
+
+      .card-icon svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+      }
+
+      .card-title {
+        display: block;
+        margin: 1px 0 5px;
+        color: #e8eefb;
+        font-size: 12px;
+        font-weight: 620;
+      }
+
+      .card-description {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .selection-status {
+        min-height: 22px;
+        margin: 17px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .selection-status[role="status"]:not(:empty) {
+        color: #bff8ed;
+      }
+
+      .selected-files {
+        max-width: 760px;
+        margin: 2px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+      }
+
+      .file-chip {
+        max-width: 100%;
+        padding: 6px 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: #c7d2e7;
+        background: rgba(16, 25, 43, 0.8);
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 32px, 520px);
+          padding: 28px 0;
+        }
+
+        .brand {
+          margin-bottom: 44px;
+        }
+
+        .input-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 460px) {
+        .page {
+          width: calc(100% - 28px);
+        }
+
+        .dropzone {
+          min-height: 210px;
+          padding: 22px 16px;
+        }
+
+        .input-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .input-card {
+          min-height: 86px;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="brand" aria-label="Reality Reconstruction Engine">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6l8-4.4Z"></path>
+            <path d="m4.4 7.8 7.6 4.3 7.6-4.3M12 12.1v8.4"></path>
+            <circle cx="12" cy="3.5" r="1"></circle>
+          </svg>
+        </span>
+        <div>
+          <p class="brand-name">Reality Reconstruction Engine</p>
+          <p class="brand-caption">Build a digital reconstruction from real-world evidence</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">Start a reconstruction</p>
+          <h1 id="page-title">Start with what you have</h1>
+          <p class="subtitle">Add one photo, a video, sensor readings, CSV data, technical specifications, or any combination. No special preparation or technical knowledge needed.</p>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="all-evidence">
+          <span class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15V4m0 0L8 8m4-4 4 4"></path>
+              <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
+            </svg>
+          </span>
+          <span class="dropzone-title">Import experimental evidence</span>
+          <span class="dropzone-copy">Choose one file or several, or drop them here. Mix photos, videos, readings, data, and documents—whatever you have.</span>
+          <span class="browse-label" aria-hidden="true">Choose files</span>
+          <input class="file-input" id="all-evidence" type="file" multiple
+            accept="image/*,video/*,audio/*,.csv,.tsv,.json,.xml,.h5,.hdf5,.nc,.netcdf,.zip,.parquet,.mat,.pdf,.doc,.docx,.txt,.md,.xlsx,.log">
+        </label>
+
+        <div class="section-heading">
+          <h2>Add any combination</h2>
+          <span>Start with one, add more whenever you like</span>
+        </div>
+
+        <div class="input-grid" aria-label="Evidence input types">
+          <label class="input-card" for="camera-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"></path><circle cx="12" cy="13.5" r="3.2"></circle></svg>
+            </span>
+            <span>
+              <span class="card-title">Take a photo</span>
+              <span class="card-description">Use your camera to add a single image</span>
+            </span>
+            <input class="file-input" id="camera-input" type="file" accept="image/*" capture="environment">
+          </label>
+
+          <label class="input-card" for="video-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="12" height="12" rx="2"></rect><path d="m15.5 10 5-3v10l-5-3z"></path></svg>
+            </span>
+            <span>
+              <span class="card-title">Add a video</span>
+              <span class="card-description">Record a video or choose one you have</span>
+            </span>
+            <input class="file-input" id="video-input" type="file" accept="video/*" capture="environment">
+          </label>
+
+          <label class="input-card" for="stereo-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="12" rx="2"></rect><rect x="13" y="6" width="8" height="12" rx="2"></rect><circle cx="7" cy="12" r="1.5"></circle><circle cx="17" cy="12" r="1.5"></circle></svg>
+            </span>
+            <span>
+              <span class="card-title">Photos from different angles</span>
+              <span class="card-description">Add several photos; calibrated stereo pairs also work</span>
+            </span>
+            <input class="file-input" id="stereo-input" type="file" accept="image/*" multiple>
+          </label>
+
+          <label class="input-card" for="telemetry-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"></path></svg>
+            </span>
+            <span>
+              <span class="card-title">Sensor readings</span>
+              <span class="card-description">Accelerometer, gyroscope, or other sensor data</span>
+            </span>
+            <input class="file-input" id="telemetry-input" type="file" multiple accept=".csv,.tsv,.json,.xml,.txt,.log,.bin,.dat,.wav,.mp3,audio/*">
+          </label>
+
+          <label class="input-card" for="dataset-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"></path><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"></path></svg>
+            </span>
+            <span>
+              <span class="card-title">CSV data and datasets</span>
+              <span class="card-description">Add CSV files or other data files</span>
+            </span>
+            <input class="file-input" id="dataset-input" type="file" multiple accept=".csv,.tsv,.json,.xml,.h5,.hdf5,.nc,.netcdf,.parquet,.mat,.zip,.xlsx">
+          </label>
+
+          <label class="input-card" for="document-input">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"></path><path d="M14 3.5v4h4M9 12h6M9 16h6"></path></svg>
+            </span>
+            <span>
+              <span class="card-title">Technical documents</span>
+              <span class="card-description">Add technical specifications or research files</span>
+            </span>
+            <input class="file-input" id="document-input" type="file" multiple accept=".pdf,.doc,.docx,.txt,.md,.rtf,.odt">
+          </label>
+        </div>
+
+        <p class="selection-status" id="selection-status" role="status" aria-live="polite"></p>
+        <div class="selected-files" id="selected-files" aria-label="Selected evidence files"></div>
+      </section>
+    </main>
+
+    <script>
+      const dropzone = document.querySelector("#dropzone");
+      const status = document.querySelector("#selection-status");
+      const selectedFiles = document.querySelector("#selected-files");
+      const inputs = document.querySelectorAll('input[type="file"]');
+      const fileMap = new Map();
+
+      function addFiles(files) {
+        for (const file of files) {
+          const key = `${file.name}:${file.size}:${file.lastModified}`;
+          fileMap.set(key, file);
+        }
+        renderFiles();
+      }
+
+      function renderFiles() {
+        selectedFiles.replaceChildren();
+        for (const file of fileMap.values()) {
+          const chip = document.createElement("span");
+          chip.className = "file-chip";
+          chip.textContent = file.name;
+          chip.title = file.name;
+          selectedFiles.append(chip);
+        }
+
+        const count = fileMap.size;
+        status.textContent = count
+          ? `${count} file${count === 1 ? "" : "s"} selected. Files are ready to import.`
+          : "";
+      }
+
+      inputs.forEach((input) => {
+        input.addEventListener("change", () => addFiles(input.files));
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.add("is-dragging");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.remove("is-dragging");
+        });
+      });
+
+      dropzone.addEventListener("drop", (event) => {
+        addFiles(event.dataTransfer.files);
+      });
+    </script>
+  </body>
+</html>
