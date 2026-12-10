@@ -1,95 +1,106 @@
 # Reality Reconstruction Engine
 
-Reality Reconstruction Engine is a collection of local-first tools for turning image and video evidence into inspectable digital reconstructions. The repository currently brings together evidence inspection and calibration, static photogrammetry, geometry viewing, dynamic-motion analysis, and scientific validation.
+## Run the whole application (one server, one address)
 
-The applications are separate modules with their own frontends and runtimes; they are not yet a single orchestrated product or shared deployment. The repository-root interface is a standalone workspace prototype, while the processing workflows run in their corresponding module.
+Every module now runs together behind `server.py` at **http://127.0.0.1:8000**.
 
-## Architecture and modules
+One-time setup, in PowerShell from the repository root:
 
-| Module | Purpose | Main technologies |
-| --- | --- | --- |
-| Root workspace (`index.html`, `styles.css`, `app.js`) | Standalone reconstruction workspace interface and interactive viewport prototype | HTML, CSS, JavaScript, Canvas |
-| Home screen (`apps/home-screen`) | Project entry screen | HTML |
-| Reconstruction shell (`apps/reconstruction-shell`) | Workspace layout and reconstruction panels | HTML, CSS, JavaScript |
-| Sprint 3 image processing (`app.py`, `apps/sprint3-image-processing`) | Local image upload, quality checks, preprocessing, feature/match operations, and camera calibration APIs and UI | Flask, OpenCV, NumPy, Pillow; browser JavaScript |
-| Sprint 4 static reconstruction (`backend`, `frontend`) | Local COLMAP jobs for feature extraction, matching, camera estimation, bundle adjustment, sparse output, and a separate dense PatchMatch stage; inspect job results and PLY output | FastAPI, Python, COLMAP; React, TypeScript, Vite, Three.js |
-| Geometry viewer (`apps/geometry-viewer`) | Separate interactive geometry and point-cloud viewing application | React, Three.js, React Three Fiber, Drei, Vite |
-| Dynamic reconstruction (`apps/dynamic-reconstruction`) | Analyze fixed-camera video, detect and track moving foreground objects, and review image-space motion | FastAPI, OpenCV, NumPy; React, TypeScript, Vite |
-| Scientific validation (`apps/validation-dashboard`) | Compare measurements and calculate reconstruction-quality statistics | Node.js, browser JavaScript |
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm.cmd run build        # installs and builds the three React apps
+```
 
-Sprint 3's documented acceptance scope is in [`SPRINT3_PART2_ACCEPTANCE_CRITERIA.md`](SPRINT3_PART2_ACCEPTANCE_CRITERIA.md). Sprint 4 keeps uploaded images, job records, logs, and outputs locally under `.reconstruction-data\` by default. Its API persists job metadata as JSON; the frontend polls job status and displays available results.
+Start it:
 
-## Main workflows
+```powershell
+.\.venv\Scripts\python.exe server.py
+```
 
-### Image inspection and calibration (Sprint 3)
+Open http://127.0.0.1:8000. The start page links to every module and shows whether each one is ready:
 
-Open the image-processing UI, upload supported photographs, inspect validation and image-quality feedback, then run available preprocessing, feature, matching, or checkerboard-calibration jobs. The Flask API exposes versioned routes under `/api/v1`.
+| Address | Module | Backend |
+|---|---|---|
+| `/workspace/` | Final interface | none |
+| `/calibration/` | Sprint 3 image processing and calibration | Flask, `/api/v1/*` |
+| `/static-reconstruction/` | Sprint 4 static 3D reconstruction (COLMAP) | FastAPI, `/api/jobs*`, `/api/health` |
+| `/dynamic/` | Dynamic video reconstruction | FastAPI, `/api/analyze-video` |
+| `/geometry/` | Geometry viewer | none |
+| `/validation/` | Scientific validation dashboard | none |
+| `/home/`, `/shell/` | Home screen, workspace shell | none |
 
-### Static 3D reconstruction (Sprint 4)
+Static reconstruction still needs COLMAP installed (see below). Rerun `npm.cmd run build` after you change any React app.
+Tests: `.\.venv\Scripts\python.exe -m pytest tests backend\tests`.
 
-Upload overlapping images, configure and run a COLMAP job, monitor its stages, and inspect camera poses and verified sparse results. Dense reconstruction is a separate PatchMatch stage and is currently blocked in the reference run; see [Current status and limitations](#current-status-and-limitations) before treating a job as a complete reconstruction.
+The per-module instructions below still work if you want to run a single module on its own.
 
-### Dynamic reconstruction (Sprint 6)
 
-Upload a fixed-camera video to the module's local API. The workflow samples frames, uses background subtraction and centroid association to track foreground motion, then presents frame overlays, trajectories, and image-space velocity estimates. This is motion analysis, not a metric 3D dynamic reconstruction.
+This repository integrates the completed interface and reconstruction implementations produced across the coordinated engineering sessions.
 
-### Scientific validation (Sprint 7)
+## Integrated applications
 
-Use the dashboard's geometry and uncertainty calculations to compare measurements and review reconstruction-quality indicators. Its calculation tests are run with Node's built-in test runner.
+- **Final interface:** `index.html` at the repository root
+- **Sprint 3 image processing and camera calibration:** `apps/sprint3-image-processing/index.html`
+- **Home screen:** `apps/home-screen/index.html`
+- **Reconstruction workspace shell:** `apps/reconstruction-shell/index.html`
+- **React/Three.js geometry viewer:** `apps/geometry-viewer`
+- **React/FastAPI/OpenCV dynamic reconstruction:** `apps/dynamic-reconstruction`
+- **Scientific validation dashboard:** `apps/validation-dashboard`
+- **Static 3D reconstruction (Sprint 4):** `backend` and `frontend` at the repository root
 
-## Requirements and dependencies
+## Run the final interface
 
-- Windows PowerShell examples are provided below; the modules can also be run in compatible environments.
-- Python 3.10+ and Node.js are required by the Python and JavaScript applications.
-- Sprint 3 uses the root `requirements.txt` (Flask, Pillow, NumPy, OpenCV).
-- Sprint 4 uses `backend\requirements-dev.txt` / `backend\requirements.txt` (FastAPI, Uvicorn, Pillow, and psutil) and the lockfile in `frontend`. COLMAP must be installed separately and available on `PATH`, or configured with `COLMAP_EXECUTABLE`.
-- Sprint 4's dense PatchMatch stage requires a CUDA-capable GPU and compatible NVIDIA driver supported by the installed COLMAP build. Standard COLMAP does not provide a CPU PatchMatch fallback.
-- The geometry viewer and dynamic-reconstruction frontend have independent npm manifests and lockfiles. Install their dependencies from their respective module directories.
-- The validation dashboard uses Node.js built-ins and does not require third-party npm runtime packages.
-
-Keep Python environments separate for Sprint 3, Sprint 4, and Sprint 6: their dependency sets serve different applications.
-
-## Run locally
-
-### Repository-root workspace prototype
-
-From the repository root, serve the static files:
+Open `index.html` directly or serve the repository:
 
 ```powershell
 python -m http.server 4173
 ```
 
-Open `http://127.0.0.1:4173`. This is a UI prototype; it does not itself run the reconstruction pipelines.
+Then open `http://127.0.0.1:4173`.
 
-### Sprint 3 image processing and calibration
+## Run the other applications
 
-From the repository root:
+### Reconstruction workspace shell
 
-```powershell
-python -m venv .venv-sprint3
-.\.venv-sprint3\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv-sprint3\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
-```
+Open `apps/reconstruction-shell/index.html` directly.
 
-Open `http://127.0.0.1:5000`.
+### Static 3D reconstruction (Sprint 4)
 
-### Sprint 4 static 3D reconstruction
+The React/TypeScript frontend and Python/FastAPI backend implement local COLMAP jobs for feature extraction, matching and geometric verification, camera estimation and bundle adjustment, sparse export, and dense reconstruction. Jobs persist under `.reconstruction-data\<job-id>\job.json`; interrupted jobs can be retried from retained input images. Outputs include COLMAP models, camera poses, metadata and PLY files. The Three.js viewer loads sparse and dense PLYs separately.
 
-Install backend and frontend dependencies from the repository root:
+Each job writes a sanitized COLMAP command/output log to `results\colmap-console.log`; the UI retains the last 500 lines. If PatchMatch fails after sparse export, the job remains failed, the dense stage is marked blocked, and verified sparse outputs remain available. A missing dense PLY is not treated as a successful reconstruction.
+
+#### Current reference-run status
+
+The South Building run registered 128/128 images, exported 84,514 sparse points, and measured 0.611 px mean reprojection error. Dense PatchMatch Stereo is blocked after COLMAP 4.2.1 exited with Windows code `0xC0000409`; Windows Error Reporting recorded a BEX64 crash in `ucrtbase.dll`. No dense point cloud was produced. The underlying cause is not established, and GPU out-of-memory was not demonstrated.
+
+The job is failed, the sparse reconstruction is marked verified, and the dense stage is blocked. **Sprint 4 remains incomplete:** the dense-output and successful-completion acceptance targets below have not passed. These results do not establish that dense reconstruction is functional. The original run's complete console output was not retained; only its final 500-line tail is available. This change does not install or switch COLMAP builds. The local reconstruction data is excluded from this source PR.
+
+#### Requirements and Windows setup
+
+- Python 3.10 or newer
+- Node.js 20 or newer
+- COLMAP installed locally and available as `colmap` on `PATH`
+- A CUDA-capable GPU and compatible NVIDIA driver for COLMAP PatchMatch dense reconstruction. Feature extraction and matching can use CPU; standard COLMAP has no CPU PatchMatch fallback.
+
+Uploads and output files stay on the local machine in `.reconstruction-data\`.
+
+From the repository root in PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
-npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend install
 ```
 
-If COLMAP is not on `PATH`, set its executable before starting the API:
+If COLMAP is not on `PATH`, set `COLMAP_EXECUTABLE` before starting the backend:
 
 ```powershell
 $env:COLMAP_EXECUTABLE = "C:\path\to\COLMAP\bin\colmap.exe"
 ```
 
-Start the backend and frontend in separate PowerShell terminals, both from the repository root:
+Start the backend and frontend in separate terminals:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
@@ -99,77 +110,56 @@ Start the backend and frontend in separate PowerShell terminals, both from the r
 npm.cmd --prefix frontend run dev
 ```
 
-Open the Vite URL printed in the frontend terminal (normally `http://127.0.0.1:5173`). The Vite development server proxies API requests to the backend at `http://127.0.0.1:8000`.
+Open the Vite address, normally `http://127.0.0.1:5173`.
+
+#### Checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend\tests
+npm.cmd --prefix frontend run build
+```
+
+The public [COLMAP South Building dataset](https://colmap.github.io/datasets.html) contains 128 images and is the reference set. The acceptance targets remain at least 103 registered images, mean reprojection error at or below 1.0 pixel, at least 1,000 sparse points, at least 10,000 dense points, valid non-empty PLY/model exports, and completion within 60 minutes on the designated CUDA laptop. Record actual wall time and peak process/GPU memory for each reference run; hardware/resource values are measurements rather than universal guarantees. COLMAP's [tutorial](https://colmap.github.io/tutorial.html) documents feature extraction, matching with geometric verification, incremental SfM, and dense MVS stages.
 
 ### Geometry viewer
 
 ```powershell
-Set-Location apps\geometry-viewer
-npm.cmd ci
-npm.cmd run dev
+Set-Location apps/geometry-viewer
+npm install
+npm run dev
+npm run build
+npm run lint
 ```
 
 ### Dynamic reconstruction
 
-Start its backend from the repository root:
-
 ```powershell
-Set-Location apps\dynamic-reconstruction
+Set-Location apps/dynamic-reconstruction
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
 ```
 
-In another terminal:
+In a second terminal:
 
 ```powershell
-Set-Location apps\dynamic-reconstruction\frontend
-npm.cmd ci
-npm.cmd run dev
+Set-Location apps/dynamic-reconstruction/frontend
+npm install
+npm run dev
+```
+
+Backend tests:
+
+```powershell
+Set-Location apps/dynamic-reconstruction
+.\.venv\Scripts\python.exe -m pytest backend/tests
 ```
 
 ### Scientific validation dashboard
 
 ```powershell
-Set-Location apps\validation-dashboard
-npm.cmd start
+Set-Location apps/validation-dashboard
+npm install
+npm start
+npm test
 ```
-
-The local server prints the URL to open.
-
-## Checks
-
-Run checks from each module's directory as applicable:
-
-```powershell
-# Sprint 3 API tests (from repository root, after installing requirements.txt)
-.\.venv-sprint3\Scripts\python.exe -m pytest tests
-
-# Sprint 4 backend tests and frontend production build (from repository root)
-.\.venv\Scripts\python.exe -m pytest backend\tests
-npm.cmd --prefix frontend run build
-
-# Geometry viewer production build and source lint
-Set-Location apps\geometry-viewer
-npm.cmd run build
-npm.cmd run lint
-
-# Dynamic reconstruction backend tests (from apps\dynamic-reconstruction)
-Set-Location apps\dynamic-reconstruction
-.\.venv\Scripts\python.exe -m pytest backend\tests
-
-# Scientific validation tests (from apps\validation-dashboard)
-Set-Location apps\validation-dashboard
-npm.cmd test
-```
-
-## Current status and limitations
-
-- **Sprint 4 is incomplete.** In the recorded South Building reference run, COLMAP registered 128/128 images, exported 84,514 sparse points, and measured 0.611 px mean reprojection error. Dense PatchMatch Stereo did not complete: COLMAP 4.2.1 exited on Windows with code `0xC0000409`, and Windows Error Reporting recorded a BEX64 crash in `ucrtbase.dll`. No dense point cloud was produced.
-- The cause of the PatchMatch crash has not been established; GPU out-of-memory was not demonstrated. Sparse output remains available and verified for that job, while the job is failed and the dense stage is blocked. Do not treat sparse output or a missing dense PLY as a successful dense reconstruction.
-- Sprint 4's reference acceptance targets—including at least 10,000 dense points and successful job completion—remain unmet. The original run's full console output was not retained; only its final 500-line tail is available. The project does not install or switch COLMAP builds automatically.
-- The current modules run independently. A unified project launcher, shared session/data model, and end-to-end handoff between every module are not yet provided.
-- Sprint 6 tracking assumes a mostly stationary camera; camera motion, shadows, and overlapping objects can affect foreground detection. Velocity and direction are image-space estimates.
-- Sprint 3's acceptance criteria document is a specification; its presence is not by itself evidence that every listed criterion is met.
-
-For the COLMAP reference dataset and workflow background, see the [South Building dataset](https://colmap.github.io/datasets.html) and [COLMAP tutorial](https://colmap.github.io/tutorial.html).

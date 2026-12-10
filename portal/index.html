@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reality Reconstruction Engine</title>
+  <style>
+    :root { --bg:#0f1216; --card:#171b21; --line:#262c35; --text:#e8ecf1; --muted:#8b95a3; --accent:#4cc2ff; --ok:#3ecf8e; --warn:#f5b84b; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width:1080px; margin:0 auto; padding:48px 16px 64px; }
+    h1 { margin:0 0 4px; font-size:28px; letter-spacing:-0.01em; }
+    .sub { color:var(--muted); margin:0 0 32px; }
+    h2 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:32px 0 12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+    a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; color:inherit; text-decoration:none; transition:border-color .15s, transform .15s; }
+    a.card:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .card b { display:block; font-size:16px; margin-bottom:4px; }
+    .card span { color:var(--muted); font-size:13px; }
+    .tag { display:inline-block; margin-top:10px; font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--muted); }
+    .tag.ok { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+    .tag.warn { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Reality Reconstruction Engine</h1>
+  <p class="sub">Every module runs from this one server. Pick where to start.</p>
+
+  <h2>Pipeline</h2>
+  <div class="grid">
+    <a class="card" href="/calibration/"><b>1 · Image processing &amp; calibration</b><span>Upload images, check quality, extract features, calibrate the camera.</span><br><i class="tag" data-backend="calibration">checking…</i></a>
+    <a class="card" href="/static-reconstruction/"><b>2 · Static 3D reconstruction</b><span>COLMAP jobs: sparse and dense point clouds from photos.</span><br><i class="tag" data-backend="reconstruction" data-front="/static-reconstruction">checking…</i></a>
+    <a class="card" href="/dynamic/"><b>3 · Dynamic reconstruction</b><span>Track moving objects in a fixed-camera video.</span><br><i class="tag" data-backend="dynamic" data-front="/dynamic">checking…</i></a>
+    <a class="card" href="/validation/"><b>4 · Scientific validation</b><span>Chamfer / Hausdorff comparison and quality report.</span></a>
+  </div>
+
+  <h2>Workspace &amp; viewers</h2>
+  <div class="grid">
+    <a class="card" href="/workspace/"><b>Main workspace</b><span>The final interface: evidence, viewport, analysis panels.</span></a>
+    <a class="card" href="/geometry/"><b>Geometry viewer</b><span>React / Three.js 3D viewer.</span><br><i class="tag" data-front="/geometry">checking…</i></a>
+    <a class="card" href="/home/"><b>Home screen</b><span>Project start and evidence import.</span></a>
+    <a class="card" href="/shell/"><b>Reconstruction shell</b><span>Workspace layout prototype.</span></a>
+  </div>
+</main>
+<script>
+  fetch("/portal/status").then(r => r.json()).then(s => {
+    document.querySelectorAll(".tag").forEach(tag => {
+      const be = tag.dataset.backend, fe = tag.dataset.front;
+      const beOk = !be || s.backends[be] === "ok";
+      const feOk = !fe || s.frontends[fe];
+      if (beOk && feOk) { tag.textContent = "ready"; tag.className = "tag ok"; }
+      else { tag.textContent = !feOk ? "needs npm run build" : "backend error – see terminal"; tag.className = "tag warn"; }
+    });
+  }).catch(() => document.querySelectorAll(".tag").forEach(t => t.textContent = "status unknown"));
+</script>
+</body>
+</html>

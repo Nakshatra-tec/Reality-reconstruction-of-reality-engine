@@ -1,0 +1,10 @@
+{
+  "name": "reality-reconstruction-engine",
+  "private": true,
+  "description": "Builds every React app so server.py can serve them from one address.",
+  "scripts": {
+    "install:all": "npm --prefix frontend install && npm --prefix apps/dynamic-reconstruction/frontend install && npm --prefix apps/geometry-viewer install",
+    "build": "npm run install:all && npm --prefix frontend run build && npm --prefix apps/dynamic-reconstruction/frontend run build && npm --prefix apps/geometry-viewer run build",
+    "start": "python server.py"
+  }
+}

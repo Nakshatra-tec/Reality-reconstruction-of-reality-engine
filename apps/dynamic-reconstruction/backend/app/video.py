@@ -6,7 +6,7 @@ from typing import Any
 
 import cv2
 
-from app.tracking import CentroidTracker
+from .tracking import CentroidTracker
 
 
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024

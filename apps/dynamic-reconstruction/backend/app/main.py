@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 
-from app.video import UploadTooLargeError, analyze_video, store_upload
+from .video import UploadTooLargeError, analyze_video, store_upload
 
 app = FastAPI(title="Dynamic Reconstruction API", version="1.0.0")
 
