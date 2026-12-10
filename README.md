@@ -5,6 +5,7 @@ This repository integrates the completed interface and reconstruction implementa
 ## Integrated applications
 
 - **Final interface:** `index.html` at the repository root
+- **Sprint 3 image processing and camera calibration:** `apps/sprint3-image-processing/index.html`
 - **Home screen:** `apps/home-screen/index.html`
 - **Reconstruction workspace shell:** `apps/reconstruction-shell/index.html`
 - **React/Three.js geometry viewer:** `apps/geometry-viewer`

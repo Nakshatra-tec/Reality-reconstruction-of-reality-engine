@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RealityLab - Image & Calibration</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div>
+          <strong>RealityLab</strong>
+          <span>Vision workspace</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="processing">
+          <span class="nav-icon">◎</span>
+          Image processing
+        </button>
+        <button class="nav-item" data-view="calibration">
+          <span class="nav-icon">⌖</span>
+          Calibration
+        </button>
+      </nav>
+      <div class="project-card">
+        <span class="status-dot"></span>
+        <div>
+          <small>Active project</small>
+          <strong>Reality Reconstruction</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="eyebrow">IMAGE PROCESSING</p>
+          <h1 id="pageTitle">Image quality assessment</h1>
+        </div>
+        <button class="icon-button" id="themeButton" aria-label="Toggle theme">☼</button>
+      </header>
+
+      <section class="view active" id="processingView">
+        <div class="actions">
+          <div>
+            <h2>Dataset inspection</h2>
+            <p>Upload frames to evaluate sharpness, exposure, and duplicates.</p>
+          </div>
+          <div class="action-row">
+            <button class="secondary-button" id="clearImages">Clear</button>
+            <label class="primary-button" for="imageInput">Add images</label>
+            <input type="file" id="imageInput" accept="image/*" multiple hidden />
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-icon">↥</div>
+          <strong>Drop image files here</strong>
+          <span>or <label for="imageInput">browse from your computer</label></span>
+        </div>
+
+        <div id="analysisWorkspace" class="analysis-workspace" hidden>
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span>Images</span>
+              <strong id="totalCount">0</strong>
+              <small>loaded</small>
+            </article>
+            <article class="metric-card warning">
+              <span>Blur detected</span>
+              <strong id="blurCount">0</strong>
+              <small id="blurPercent">0% of set</small>
+            </article>
+            <article class="metric-card">
+              <span>Duplicates</span>
+              <strong id="duplicateCount">0</strong>
+              <small>matched groups</small>
+            </article>
+            <article class="metric-card">
+              <span>Average quality</span>
+              <strong id="averageQuality">0</strong>
+              <small>out of 100</small>
+            </article>
+          </div>
+
+          <div class="inspection-grid">
+            <article class="panel image-panel">
+              <div class="panel-header">
+                <div>
+                  <span>Image inspection</span>
+                  <strong id="selectedName">No image selected</strong>
+                </div>
+                <div class="zoom-control">
+                  <button id="zoomOut" aria-label="Zoom out">−</button>
+                  <span id="zoomValue">100%</span>
+                  <button id="zoomIn" aria-label="Zoom in">+</button>
+                </div>
+              </div>
+              <div class="image-stage" id="imageStage">
+                <canvas id="inspectionCanvas"></canvas>
+              </div>
+            </article>
+
+            <article class="panel detail-panel">
+              <div class="panel-header">
+                <span>Quality report</span>
+              </div>
+              <div id="qualityReport" class="quality-report">
+                <p>Select an image to view its report.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="panel-header table-header">
+              <div>
+                <span>Assessment results</span>
+                <strong id="resultCount">0 images</strong>
+              </div>
+              <button class="secondary-button" id="exportCsv">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Quality</th>
+                    <th>Sharpness</th>
+                    <th>Exposure</th>
+                    <th>Blur</th>
+                    <th>Duplicate</th>
+                  </tr>
+                </thead>
+                <tbody id="imageTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="calibrationView">
+        <div class="actions">
+          <div>
+            <h2>Camera calibration</h2>
+            <p>Map physical reference dimensions to image coordinates.</p>
+          </div>
+          <div class="action-row">
+            <label class="primary-button" for="calibrationInput">Load calibration image</label>
+            <input type="file" id="calibrationInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <div class="calibration-layout">
+          <aside class="panel calibration-controls">
+            <div class="panel-header"><span>Reference setup</span></div>
+            <div class="control-body">
+              <label>
+                Pattern
+                <select id="patternType">
+                  <option value="checkerboard">Checkerboard</option>
+                  <option value="charuco">ChArUco board</option>
+                  <option value="circle">Circle grid</option>
+                  <option value="custom">Custom reference</option>
+                </select>
+              </label>
+              <div class="two-columns">
+                <label>Columns<input type="number" id="boardColumns" value="8" min="2" /></label>
+                <label>Rows<input type="number" id="boardRows" value="6" min="2" /></label>
+              </div>
+              <label>
+                Square size
+                <div class="input-unit">
+                  <input type="number" id="squareSize" value="25" min="0.1" step="0.1" />
+                  <span>mm</span>
+                </div>
+              </label>
+              <div class="divider"></div>
+              <div class="step-heading">
+                <strong>Corner points</strong>
+                <span id="pointCount">0 / 4</span>
+              </div>
+              <p class="helper">Click the four outer reference corners clockwise from the top-left.</p>
+              <div class="point-list" id="pointList">
+                <button data-point="0" disabled><i>1</i><span>Top left</span><b>—</b></button>
+                <button data-point="1" disabled><i>2</i><span>Top right</span><b>—</b></button>
+                <button data-point="2" disabled><i>3</i><span>Bottom right</span><b>—</b></button>
+                <button data-point="3" disabled><i>4</i><span>Bottom left</span><b>—</b></button>
+              </div>
+              <button class="secondary-button full-width" id="resetPoints">Reset points</button>
+              <button class="primary-button full-width" id="calculateCalibration">Calculate calibration</button>
+            </div>
+          </aside>
+
+          <article class="panel calibration-viewer">
+            <div class="panel-header">
+              <div>
+                <span>Image inspection</span>
+                <strong id="calibrationFileName">No calibration image</strong>
+              </div>
+              <div class="viewer-tools">
+                <button id="removeCalibrationPoint">Undo</button>
+                <button id="fitCalibrationImage">Fit</button>
+              </div>
+            </div>
+            <div class="calibration-stage" id="calibrationStage">
+              <div class="empty-calibration" id="emptyCalibration">
+                <div class="drop-icon">⌗</div>
+                <strong>Load a calibration frame</strong>
+                <span>Use a clear, square-on image of the reference pattern.</span>
+              </div>
+              <canvas id="calibrationCanvas"></canvas>
+            </div>
+          </article>
+
+          <aside class="panel calibration-results">
+            <div class="panel-header"><span>Calibration result</span></div>
+            <div class="control-body">
+              <div class="result-state" id="resultState">
+                <div class="result-ring pending">—</div>
+                <strong>Not calibrated</strong>
+                <span>Complete the reference setup.</span>
+              </div>
+              <div id="calibrationMetrics" hidden>
+                <div class="result-row"><span>Scale X</span><strong id="scaleX">—</strong></div>
+                <div class="result-row"><span>Scale Y</span><strong id="scaleY">—</strong></div>
+                <div class="result-row"><span>Reprojection error</span><strong id="reprojectionError">—</strong></div>
+              </div>
+              <div class="divider"></div>
+              <div class="step-heading">
+                <strong>Reference measurement</strong>
+                <span id="measurementStatus">Disabled</span>
+              </div>
+              <p class="helper">After calibration, click two points to measure distance.</p>
+              <button class="secondary-button full-width" id="startMeasurement" disabled>Measure distance</button>
+              <div class="measurement-output" id="measurementOutput">
+                <span>Distance</span>
+                <strong>—</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
